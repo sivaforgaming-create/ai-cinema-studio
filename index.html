@@ -3,581 +3,215 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-
 <title>AI Cinema Studio</title>
-
 <style>
-*{
-box-sizing:border-box;
-}
-
-body{
-margin:0;
-background:#050505;
-color:#fff;
-font-family:Arial,Helvetica,sans-serif;
-}
-
-.app{
-max-width:650px;
-margin:auto;
-padding:18px;
-}
-
-.header{
-text-align:center;
-padding:25px 0;
-}
-
-.logo{
-font-size:32px;
-font-weight:800;
-letter-spacing:2px;
-}
-
-.tagline{
-color:#999;
-margin-top:8px;
-font-size:14px;
-}
-
-.card{
-background:#111;
-border:1px solid #262626;
-border-radius:18px;
-padding:18px;
-margin-bottom:16px;
-}
-
-.title{
-font-size:18px;
-font-weight:bold;
-margin-bottom:15px;
-}
-
-label{
-display:block;
-font-size:14px;
-font-weight:bold;
-margin:14px 0 7px;
-}
-
-input,textarea,select{
-width:100%;
-border:1px solid #333;
-background:#191919;
-color:white;
-border-radius:12px;
-padding:14px;
-font-size:15px;
-outline:none;
-}
-
-textarea{
-min-height:130px;
-resize:vertical;
-}
-
-input:focus,
-textarea:focus,
-select:focus{
-border-color:#777;
-}
-
-.preview{
-display:none;
-width:100%;
-max-height:430px;
-object-fit:contain;
-border-radius:15px;
-margin-top:15px;
-background:#000;
-}
-
-.row{
-display:grid;
-grid-template-columns:1fr 1fr;
-gap:10px;
-}
-
-.generate{
-width:100%;
-border:0;
-border-radius:15px;
-padding:17px;
-background:linear-gradient(135deg,#ff1744,#b00020);
-color:white;
-font-size:17px;
-font-weight:800;
-cursor:pointer;
-}
-
-.generate:active{
-transform:scale(.98);
-}
-
-.status{
-text-align:center;
-color:#aaa;
-padding:15px 0;
-display:none;
-}
-
-.progress{
-height:6px;
-background:#222;
-border-radius:20px;
-overflow:hidden;
-display:none;
-}
-
-.progressBar{
-height:100%;
-width:0%;
-background:#fff;
-transition:width .5s;
-}
-
-.result{
-display:none;
-text-align:center;
-}
-
-.result video{
-width:100%;
-border-radius:15px;
-background:#000;
-}
-
-.small{
-font-size:12px;
-color:#777;
-line-height:1.5;
-}
-
-.checkbox{
-display:flex;
-align-items:center;
-gap:10px;
-margin-top:15px;
-color:#aaa;
-font-size:13px;
-}
-
-.checkbox input{
-width:auto;
-}
+*{box-sizing:border-box}
+body{margin:0;background:#070707;color:#fff;font-family:Arial,sans-serif}
+.app{max-width:700px;margin:auto;padding:22px 16px 50px}
+.logo{text-align:center;font-size:30px;font-weight:900;letter-spacing:2px;margin:10px 0 5px}
+.sub{text-align:center;color:#aaa;margin-bottom:25px}
+.card{background:#111;border:1px solid #292929;border-radius:18px;padding:18px;margin-bottom:16px}
+label{display:block;font-weight:bold;margin-bottom:8px}
+input,textarea,select{width:100%;background:#181818;color:#fff;border:1px solid #333;border-radius:12px;padding:13px;font-size:15px}
+textarea{min-height:130px;resize:vertical}
+select{appearance:auto}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{width:100%;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:800;cursor:pointer}
+.generate{background:#fff;color:#000}
+.generate:disabled{opacity:.5}
+.status{display:none;margin-top:16px;padding:15px;border-radius:12px;background:#181818;color:#ddd;line-height:1.5}
+.progress{height:8px;background:#292929;border-radius:20px;overflow:hidden;margin-top:12px}
+.bar{height:100%;width:0%;background:#fff;transition:width .4s}
+video{width:100%;border-radius:14px;margin-top:15px;background:#000}
+.download{display:none;margin-top:12px;background:#222;color:#fff;text-decoration:none;text-align:center;padding:14px;border-radius:12px;font-weight:bold}
+.small{font-size:12px;color:#888;margin-top:7px}
+.warning{color:#aaa;font-size:13px;line-height:1.5}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
 </style>
 </head>
 
 <body>
-
 <div class="app">
 
-<div class="header">
-
 <div class="logo">🎬 AI CINEMA</div>
+<div class="sub">Turn your image into a cinematic video</div>
 
-<div class="tagline">
-Create realistic cinematic stories from your imagination
-</div>
-
+<div class="card">
+<label>📸 Upload Hero Image</label>
+<input id="image" type="file" accept="image/*">
+<div class="small">Use a clear photo with the face visible.</div>
 </div>
 
 <div class="card">
-
-<div class="title">👤 Main Character</div>
-
-<label>Upload your photo</label>
-
-<input
-type="file"
-id="photo"
-accept="image/*">
-
-<img
-id="preview"
-class="preview"
-alt="Character preview">
-
-<p class="small">
-Use a clear front-facing photograph. The system will use this
-as the identity reference for the character.
-</p>
-
+<label>🎞️ Scene Prompt</label>
+<textarea id="prompt" placeholder="Example: A realistic young man walking slowly through a beautiful cinematic forest at sunset. Camera slowly moves toward his face. Natural body movement, realistic lighting, detailed environment, cinematic movie look."></textarea>
+<div class="small">Describe the action, location, camera movement and mood.</div>
 </div>
 
 <div class="card">
-
-<div class="title">🎬 Story</div>
-
-<label>What should happen?</label>
-
-<textarea
-id="story"
-placeholder="Example:
-
-A young man walks alone through a rainy city street at night.
-He notices a woman standing under a street light.
-They look at each other for the first time.
-He slowly walks toward her.
-
-Make it emotional, romantic and realistic.">
-</textarea>
-
+<label>🚫 Negative Prompt</label>
+<textarea id="negative">blurry face, distorted face, face morphing, identity change, duplicate person, extra limbs, deformed hands, flickering, warped body, bad anatomy, low quality, cartoon, CGI, artificial face</textarea>
 </div>
 
 <div class="card">
-
-<div class="title">🎥 Cinematography</div>
-
 <div class="row">
+<div>
+<label>⏱️ Duration</label>
+<select id="duration">
+<option value="2">2 seconds</option>
+<option value="3">3 seconds</option>
+<option value="4">4 seconds</option>
+<option value="5">5 seconds</option>
+</select>
+</div>
 
 <div>
+<label>🎥 Quality</label>
+<select id="steps">
+<option value="4">Fast</option>
+<option value="6">Balanced</option>
+<option value="8">Quality</option>
+</select>
+</div>
+</div>
+</div>
 
-<label>Visual style</label>
-
+<div class="card">
+<label>🎭 Cinematic Style</label>
 <select id="style">
-
-<option>Photorealistic Cinema</option>
-<option>Romantic Film</option>
-<option>Action Film</option>
-<option>Emotional Drama</option>
-<option>Thriller</option>
-<option>Epic Cinema</option>
-
+<option>Cinematic realistic live-action</option>
+<option>Indian movie style</option>
+<option>Hollywood cinematic</option>
+<option>Action movie</option>
+<option>Romantic movie</option>
+<option>Dark thriller</option>
+<option>Epic adventure</option>
 </select>
-
 </div>
 
-<div>
+<button id="generate" class="generate">🎬 GENERATE VIDEO</button>
 
-<label>Aspect ratio</label>
-
-<select id="ratio">
-
-<option value="9:16">9:16 Shorts/Reels</option>
-<option value="16:9">16:9 YouTube</option>
-<option value="1:1">1:1</option>
-
-</select>
-
+<div id="status" class="status">
+<div id="statusText">Preparing AI engine...</div>
+<div class="progress"><div id="bar" class="bar"></div></div>
 </div>
 
-</div>
-
-<label>Camera language</label>
-
-<select id="camera">
-
-<option>
-Natural cinematic camera movement
-</option>
-
-<option>
-Slow dolly and close-up shots
-</option>
-
-<option>
-Handheld realistic movie camera
-</option>
-
-<option>
-Wide establishing shots + close-ups
-</option>
-
-<option>
-Large-scale theatrical cinematography
-</option>
-
-</select>
-
+<div class="card" id="resultCard" style="display:none;margin-top:16px">
+<label>🎥 Generated Video</label>
+<video id="video" controls playsinline></video>
+<a id="download" class="download">⬇️ Download Video</a>
 </div>
 
 <div class="card">
-
-<div class="title">👩 Second Character</div>
-
-<label>Heroine / other character</label>
-
-<select id="secondCharacter">
-
-<option>Generate a suitable fictional character</option>
-<option>No second character</option>
-<option>I'll describe the character</option>
-
-</select>
-
-<label>Character description (optional)</label>
-
-<textarea
-id="characterDescription"
-placeholder="Example:
-25-year-old Indian woman, natural appearance,
-simple elegant clothing, expressive eyes,
-realistic proportions...">
-</textarea>
-
+<div class="warning">
+⚠️ Free AI generation depends on the available public GPU and queue. It may be slow or temporarily unavailable.
 </div>
-
-<div class="card">
-
-<div class="title">🗣️ Dialogue & Audio</div>
-
-<div class="row">
-
-<div>
-
-<label>Language</label>
-
-<select id="language">
-
-<option>Telugu</option>
-<option>English</option>
-<option>Hindi</option>
-<option>Tamil</option>
-<option>Kannada</option>
-<option>Malayalam</option>
-
-</select>
-
-</div>
-
-<div>
-
-<label>Audio</label>
-
-<select id="audio">
-
-<option>Natural dialogue + music</option>
-<option>Dialogue only</option>
-<option>Music only</option>
-<option>Silent cinematic scene</option>
-
-</select>
-
 </div>
 
 </div>
 
-<label>Dialogue (optional)</label>
+<script type="module">
+import { Client, handle_file } from "https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js";
 
-<textarea
-id="dialogue"
-placeholder="Leave empty and let the AI Director create natural dialogue from the story.">
-</textarea>
+const generateBtn=document.getElementById("generate");
+const imageInput=document.getElementById("image");
+const promptInput=document.getElementById("prompt");
+const negativeInput=document.getElementById("negative");
+const durationInput=document.getElementById("duration");
+const stepsInput=document.getElementById("steps");
+const styleInput=document.getElementById("style");
+const statusBox=document.getElementById("status");
+const statusText=document.getElementById("statusText");
+const bar=document.getElementById("bar");
+const resultCard=document.getElementById("resultCard");
+const video=document.getElementById("video");
+const download=document.getElementById("download");
 
-</div>
-
-<div class="card">
-
-<div class="title">🎞️ Realism Settings</div>
-
-<label>Generation quality</label>
-
-<select id="quality">
-
-<option>Maximum realism</option>
-<option>Cinematic</option>
-<option>Fast preview</option>
-
-</select>
-
-<label class="checkbox">
-
-<input type="checkbox" id="identity" checked>
-
-Keep the main character's identity consistent
-
-</label>
-
-<label class="checkbox">
-
-<input type="checkbox" id="naturalMotion" checked>
-
-Natural human movement and expressions
-
-</label>
-
-<label class="checkbox">
-
-<input type="checkbox" id="cinematicLight" checked>
-
-Physically believable lighting and shadows
-
-</label>
-
-</div>
-
-<button
-class="generate"
-onclick="createScene()">
-
-🎬 CREATE CINEMATIC SCENE
-
-</button>
-
-<div id="status" class="status"></div>
-
-<div class="progress" id="progress">
-
-<div class="progressBar" id="progressBar"></div>
-
-</div>
-
-<div class="card result" id="result">
-
-<h2>🎞️ Your Scene</h2>
-
-<p>
-The generated cinematic video will appear here.
-</p>
-
-</div>
-
-</div>
-
-<script>
-
-const photoInput =
-document.getElementById("photo");
-
-const preview =
-document.getElementById("preview");
-
-photoInput.addEventListener(
-"change",
-function(){
-
-const file=this.files[0];
-
-if(!file) return;
-
-preview.src=
-URL.createObjectURL(file);
-
-preview.style.display="block";
-
+function status(message,percent){
+statusBox.style.display="block";
+statusText.textContent=message;
+bar.style.width=percent+"%";
 }
-);
 
-function createScene(){
-
-const photo=
-photoInput.files[0];
-
-const story=
-document.getElementById("story").value.trim();
-
-const status=
-document.getElementById("status");
-
-const progress=
-document.getElementById("progress");
-
-const progressBar=
-document.getElementById("progressBar");
-
-const result=
-document.getElementById("result");
-
-if(!photo){
-
-status.style.display="block";
-
-status.innerText=
-"⚠️ Please upload the main character photo.";
-
+generateBtn.addEventListener("click",async()=>{
+if(!imageInput.files.length){
+alert("Please upload a hero image first.");
 return;
-
 }
 
-if(!story){
-
-status.style.display="block";
-
-status.innerText=
-"⚠️ Please describe your story.";
-
+if(!promptInput.value.trim()){
+alert("Please enter a scene prompt.");
 return;
-
 }
 
-const data={
+generateBtn.disabled=true;
+resultCard.style.display="none";
 
-story:story,
+try{
+status("🔌 Connecting to AI video engine...",10);
 
-style:
-document.getElementById("style").value,
+const app=await Client.connect("prithivMLmods/Wan2.2-Fast");
 
-ratio:
-document.getElementById("ratio").value,
+status("📸 Preparing your image...",25);
 
-camera:
-document.getElementById("camera").value,
+const imageFile=imageInput.files[0];
 
-language:
-document.getElementById("language").value,
+const cinematicPrompt=
+styleInput.value+". "+
+promptInput.value+
+". Photorealistic live-action cinematic video. "+
+"Keep the person's identity, facial structure, hairstyle, clothing and body appearance consistent with the input image. "+
+"Sharp natural face, realistic skin, natural motion, realistic camera movement, realistic lighting.";
 
-audio:
-document.getElementById("audio").value,
+status("🤖 AI is generating your scene...",40);
 
-dialogue:
-document.getElementById("dialogue").value,
+const result=await app.predict("/generate_video",{
+image_b64:await fileToDataURL(imageFile),
+prompt:cinematicPrompt,
+steps:Number(stepsInput.value),
+negative_prompt:negativeInput.value,
+duration_seconds:Number(durationInput.value),
+guidance_scale:5,
+guidance_scale_2:6,
+seed:42,
+randomize_seed:true
+});
 
-character:
-document.getElementById("characterDescription").value,
+status("🎬 Processing final video...",85);
 
-quality:
-document.getElementById("quality").value,
+let output=result.data?.video || result.data?.[0]?.video || result.data?.[0];
 
-identity:
-document.getElementById("identity").checked,
-
-naturalMotion:
-document.getElementById("naturalMotion").checked,
-
-cinematicLight:
-document.getElementById("cinematicLight").checked
-
-};
-
-console.log(
-"AI CINEMA REQUEST",
-data
-);
-
-status.style.display="block";
-progress.style.display="block";
-result.style.display="none";
-
-status.innerText=
-"🎬 AI Director is preparing your scene...";
-
-let percent=0;
-
-const timer=setInterval(()=>{
-
-percent+=10;
-
-progressBar.style.width=
-percent+"%";
-
-if(percent>=100){
-
-clearInterval(timer);
-
-status.innerText=
-"🎬 Scene plan created. AI video engine will be connected next.";
-
-result.style.display="block";
-
+if(!output){
+throw new Error("No video was returned.");
 }
 
-},250);
+video.src=output;
+video.load();
 
+download.href=output;
+download.download="ai-cinema-video.mp4";
+download.style.display="block";
+
+resultCard.style.display="block";
+
+status("✅ Video generated successfully!",100);
+
+}catch(error){
+console.error(error);
+status("❌ Generation failed: "+(error.message||"Please try again."),0);
+}finally{
+generateBtn.disabled=false;
 }
+});
 
+function fileToDataURL(file){
+return new Promise((resolve,reject)=>{
+const reader=new FileReader();
+reader.onload=()=>resolve(reader.result);
+reader.onerror=reject;
+reader.readAsDataURL(file);
+});
+}
 </script>
 
 </body>
